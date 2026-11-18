@@ -34,6 +34,12 @@ function validateAccountFilter(req) {
 }
 
 router.get(
+  '/income-expenses',
+  validateRequest(monthlyReportValidators),
+  reportsController.getIncomeExpenses
+);
+
+router.get(
   '/monthly-analysis',
   validateRequest([...annualTrendValidators, validateRegularFilter]),
   reportsController.getMonthlyAnalysis

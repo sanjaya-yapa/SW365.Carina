@@ -1,5 +1,7 @@
 const db = require('../config/db');
 
+const reportIncomeCategories = new Set(['Dividend/Distribution income', 'Royalty', 'Salary']);
+
 /**
  * Helper: Get the appropriate database execute function
  * Handles different mysql2 configurations (direct execute or pool.execute)
@@ -146,6 +148,50 @@ async function getOwnerExpenses(year, month, isRegular = null, accountId = null)
   return getGroupedMonthlyExpenses(year, month, isRegular, true, accountId);
 }
 
+async function getIncomeExpenses(year, month) {
+  const start = `${year}-${String(month).padStart(2, '0')}-01`;
+  const end =
+    month === 12 ? `${year + 1}-01-01` : `${year}-${String(month + 1).padStart(2, '0')}-01`;
+  const [rows] = await getExecute()(
+    `SELECT t.transaction_id, t.txn_date, t.note, t.amount, c.category_type, c.category_name,
+            o.full_name AS owner_full_name
+       FROM transactions t
+       INNER JOIN categories c ON c.category_id = t.category_id
+       LEFT JOIN transaction_owners o ON o.owner_id = t.owner_id
+      WHERE c.category_type IN ('INCOME', 'EXPENSE')
+        AND t.txn_date >= ? AND t.txn_date < ?
+      ORDER BY t.txn_date, t.transaction_id`,
+    [start, end]
+  );
+  let incomeTotal = 0n;
+  let expenseTotal = 0n;
+  const transactions = rows
+    .filter(
+      (row) => row.category_type === 'EXPENSE' || reportIncomeCategories.has(row.category_name)
+    )
+    .map((row) => {
+      const cents = toCents(row.amount);
+      const isIncome = row.category_type === 'INCOME';
+      if (isIncome) incomeTotal += cents;
+      else expenseTotal += cents;
+      return {
+        transaction_id: row.transaction_id,
+        date: row.txn_date,
+        description: row.note || `${isIncome ? 'Income' : 'Expense'} #${row.transaction_id}`,
+        income: isIncome ? fromCents(cents) : null,
+        expense: isIncome ? null : fromCents(cents),
+        owner_name: row.owner_full_name || 'Unassigned',
+      };
+    });
+  return {
+    year,
+    month,
+    transactions,
+    income_total: fromCents(incomeTotal),
+    expense_total: fromCents(expenseTotal),
+  };
+}
+
 async function getGroupedMonthlyExpenses(year, month, isRegular, byOwner, accountId = null) {
   const start = `${year}-${String(month).padStart(2, '0')}-01`;
   const end =
@@ -206,6 +252,7 @@ async function getGroupedMonthlyExpenses(year, month, isRegular, byOwner, accoun
 }
 
 module.exports = {
+  getIncomeExpenses,
   getOwnerExpenses,
   getMonthlyAnalysis,
   getMonthlyExpenses,

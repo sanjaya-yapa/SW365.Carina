@@ -89,6 +89,7 @@ async function getMonthlyExpenses(req, res) {
 }
 
 module.exports = {
+  getIncomeExpenses,
   getOwnerExpenses,
   getMonthlyAnalysis,
   getMonthlyExpenses,
@@ -96,6 +97,19 @@ module.exports = {
   getMonthCategoryVariance,
   getAnnualExpenseTrend,
 };
+
+async function getIncomeExpenses(req, res) {
+  try {
+    const result = await reportsService.getIncomeExpenses(
+      Number(req.query.year),
+      Number(req.query.month)
+    );
+    return sendSuccess(res, result, 'Income and expense report retrieved successfully', 200);
+  } catch (err) {
+    const mapped = mapServiceError(err);
+    return sendError(res, mapped.message, null, mapped.statusCode);
+  }
+}
 
 async function getOwnerExpenses(req, res) {
   try {

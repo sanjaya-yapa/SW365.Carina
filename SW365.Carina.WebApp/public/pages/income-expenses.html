@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Income &amp; Expenses - Personal Finance</title>
+    <link rel="stylesheet" href="/vendor/bootstrap.min.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+    />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body class="app-shell">
+    <div id="appNavigation"></div>
+    <script src="/js/navigation.js"></script>
+    <main id="mainContent" tabindex="-1" class="container py-4">
+      <a href="/pages/reports.html" class="btn btn-link ps-0 mb-2">&larr; All reports</a>
+      <h1 class="h3">Income &amp; Expenses</h1>
+      <p class="text-muted">
+        Income and expenses in date order, with separate totals for the selected month. Income
+        includes only Dividend/Distribution income, Royalty, and Salary. All expenses are included.
+      </p>
+      <form id="reportFilters" class="row g-3 align-items-end mb-4">
+        <div class="col-sm-5 col-md-3">
+          <label for="reportMonth" class="form-label">Month</label>
+          <input
+            id="reportMonth"
+            type="month"
+            class="form-control"
+            min="2000-01"
+            max="2100-12"
+            required
+          />
+        </div>
+        <div class="col-auto">
+          <button id="generateReport" class="btn btn-primary" type="submit">Generate report</button>
+        </div>
+      </form>
+      <p id="reportStatus" role="status" aria-live="polite"></p>
+      <section id="incomeExpenseReport" class="card" aria-labelledby="reportTitle" hidden>
+        <div class="card-header"><h2 id="reportTitle" class="h5 mb-0"></h2></div>
+        <div class="table-responsive">
+          <table class="table mb-0 expense-report-table">
+            <caption class="visually-hidden">
+              Monthly income and expenses with separate totals
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Description</th>
+                <th scope="col" class="text-end">Income</th>
+                <th scope="col" class="text-end">Expense</th>
+                <th scope="col">Owner</th>
+              </tr>
+            </thead>
+            <tbody id="reportRows"></tbody>
+            <tfoot>
+              <tr class="table-dark">
+                <th scope="row" colspan="2">Total</th>
+                <td id="incomeTotal" class="text-end text-nowrap fw-bold"></td>
+                <td id="expenseTotal" class="text-end text-nowrap fw-bold"></td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+    </main>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="/vendor/bootstrap.bundle.min.js"></script>
+    <script src="/js/main.js"></script>
+    <script src="/js/income-expenses.js"></script>
+  </body>
+</html>

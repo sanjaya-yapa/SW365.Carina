@@ -33,6 +33,7 @@
       icon: 'file-earmark-text',
       pages: [
         '/pages/reports.html',
+        '/pages/income-expenses.html',
         '/pages/daily-expenses.html',
         '/pages/monthly-expense-analysis.html',
         '/pages/owner-expenses.html',
